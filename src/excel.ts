@@ -8,6 +8,7 @@ import type { Workbook, Worksheet, Cell, Fill } from 'exceljs';
 import { neueId, neuePosition, neuerBestand } from './bestand';
 import { DRINGENDSTE_ANZAHL, alleAuswerten, heute, nachDringlichkeit, uebersicht, zaehlen, type Auswertung, type Status } from './fristen';
 import type { Bestand, Kategorie, Lagerart, Position } from './typen';
+import { KAT_LA, KAT_PA, partner } from './verknuepfung';
 import { FRISTEN_GRUNDLAGE, GRUNDLAGEN, KATEGORIEN_VORGABE, LAGERART_HINWEIS } from './vorgaben';
 
 type ExcelModul = typeof import('exceljs');
@@ -92,6 +93,9 @@ function zaehlZeile(ws: Worksheet, zeile: number, spalte: number, z: ReturnType<
 
 // ---------- Ausgabe ----------
 
+/** Spalte X (nach der Vorlage): zugehöriger Pressluftatmer bzw. Lungenautomat (Issue #2) */
+export const VERKNUEPFT_KOPF = 'Verknüpft mit\n(Kennung)';
+
 export const BESTAND_KOPF = [
   'Kennung /\nInventar-Nr.',
   'Kategorie',
@@ -116,6 +120,7 @@ export const BESTAND_KOPF = [
   'Status\nFilter',
   'Status\nTÜV',
   'Gesamtstatus',
+  VERKNUEPFT_KOPF,
 ];
 
 function blattUebersicht(wb: Workbook, b: Bestand, h: string): void {
@@ -189,6 +194,8 @@ function blattBestand(wb: Workbook, b: Bestand, h: string): void {
     'Filter: nur das Verfalldatum. Atemluftflasche: nur die letzte TÜV-Prüfung. Alle anderen Kategorien: Herstelldatum, letzte Regelprüfung, ggf. letzte 6-Jahres-Revision.';
   ws.getCell('A4').value = 'EINGABE';
   ws.getCell('M4').value = `BERECHNET – Stand ${h.split('-').reverse().join('.')}`;
+  ws.getCell('X4').value = 'ZUSAMMENGEHÖRIG (Pressluftatmer ↔ Lungenautomat)';
+  ws.getCell('X4').font = { bold: true };
   ws.getCell('A4').font = ws.getCell('M4').font = { bold: true };
   kopfzeile(ws, 5, BESTAND_KOPF);
   ws.getRow(5).height = 44;
@@ -220,8 +227,9 @@ function blattBestand(wb: Workbook, b: Bestand, h: string): void {
     statusZelle(z(21), a.filter.status);
     statusZelle(z(22), a.tuev.status);
     statusZelle(z(23), a.status);
+    setzen(z(24), partner(b, p)?.kennung ?? '');
   });
-  [16, 26, 10, 32, 14, 12, 10, 13, 13, 13, 13, 28, 13, 13, 13, 13, 13, 9, 14, 14, 14, 14, 15].forEach((w, i) => (ws.getColumn(i + 1).width = w));
+  [16, 26, 10, 32, 14, 12, 10, 13, 13, 13, 13, 28, 13, 13, 13, 13, 13, 9, 14, 14, 14, 14, 15, 16].forEach((w, i) => (ws.getColumn(i + 1).width = w));
 }
 
 function blattEinheit(wb: Workbook, name: string, einheit: string, liste: Auswertung[], h: string): void {
@@ -422,6 +430,9 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
   b.einstellungen.geaendert = new Date().toISOString();
   const unbekannt = new Set<string>();
   const positionen: Position[] = [];
+  // Spalte X nur, wenn sie von der App stammt (in der Vorlage steht dort eine Hilfsspalte)
+  const mitVerknuepfung = zellText(ws.getCell(5, 24)).startsWith('Verknüpft mit');
+  const partnerKennung = new Map<Position, string>();
   const letzte = ws.rowCount;
   for (let r = 6; r <= letzte; r++) {
     const z = (s: number): Cell => ws.getCell(r, s);
@@ -432,22 +443,28 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
     const kat = b.einstellungen.kategorien.find((k) => k.name === katName);
     if (katName && !kat) unbekannt.add(katName);
     const lager = zellText(z(7));
-    positionen.push(
-      neuePosition({
-        kennung: zellText(z(1)),
-        kategorie: kat?.id ?? '',
-        einheit: zellText(z(3)),
-        typ: zellText(z(4)),
-        serie: zellText(z(5)),
-        herstellung: zellDatum(z(6), true),
-        lagerart: (lager === 'stationär' ? 'stationär' : 'mobil') as Lagerart,
-        regel: zellDatum(z(8)),
-        revision: zellDatum(z(9)),
-        filterVerfall: zellDatum(z(10)),
-        tuev: zellDatum(z(11)),
-        bemerkung: zellText(z(12)),
-      })
-    );
+    const p = neuePosition({
+      kennung: zellText(z(1)),
+      kategorie: kat?.id ?? '',
+      einheit: zellText(z(3)),
+      typ: zellText(z(4)),
+      serie: zellText(z(5)),
+      herstellung: zellDatum(z(6), true),
+      lagerart: (lager === 'stationär' ? 'stationär' : 'mobil') as Lagerart,
+      regel: zellDatum(z(8)),
+      revision: zellDatum(z(9)),
+      filterVerfall: zellDatum(z(10)),
+      tuev: zellDatum(z(11)),
+      bemerkung: zellText(z(12)),
+    });
+    positionen.push(p);
+    if (mitVerknuepfung && p.kategorie === KAT_LA && zellText(z(24))) partnerKennung.set(p, zellText(z(24)));
+  }
+  // Lungenautomat → Pressluftatmer über die Kennung (bei mehreren gleichen Kennungen die derselben Einheit)
+  for (const [la, kennung] of partnerKennung) {
+    let pas = positionen.filter((x) => x.kategorie === KAT_PA && x.kennung === kennung);
+    if (pas.length > 1) pas = pas.filter((x) => x.einheit === la.einheit);
+    if (pas.length === 1 && pas[0]) la.pressluftatmer = pas[0].id;
   }
   if (!positionen.length) throw new Error('Im Blatt „Bestand“ stehen ab Zeile 6 keine Positionen.');
   b.positionen = positionen;

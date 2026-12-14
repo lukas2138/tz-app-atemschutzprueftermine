@@ -47,7 +47,10 @@ function positionKurz(p: Position, mitVerlauf: boolean): unknown[] {
     p.tuev,
     p.bemerkung,
   ];
-  if (mitVerlauf && p.verlauf.length) o.push(p.verlauf.map((v) => [v.art, v.datum, v.pruefer, v.bemerkung, zeitKurz(v.erfasst)]));
+  const verlauf = mitVerlauf ? p.verlauf.map((v) => [v.art, v.datum, v.pruefer, v.bemerkung, zeitKurz(v.erfasst)]) : [];
+  // Feld 15: Prüfverlauf, Feld 16: zugehöriger Pressluftatmer (Issue #2) – ältere Links haben höchstens Feld 15
+  if (verlauf.length || p.pressluftatmer) o.push(verlauf);
+  if (p.pressluftatmer) o.push(p.pressluftatmer);
   return o;
 }
 
@@ -70,6 +73,7 @@ function positionLang(a: unknown[]): unknown {
     filterVerfall: a[12],
     tuev: a[13],
     bemerkung: a[14],
+    pressluftatmer: a[16],
     verlauf: verlauf.map((v) => ({ art: v[0], datum: v[1], pruefer: v[2], bemerkung: v[3], erfasst: zeitLang(v[4]) })),
   };
 }

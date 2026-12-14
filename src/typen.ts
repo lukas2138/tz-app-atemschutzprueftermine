@@ -61,6 +61,8 @@ export interface Position {
   filterVerfall: string;
   tuev: string;
   bemerkung: string;
+  /** Nur bei Lungenautomaten: ID des zugehörigen Pressluftatmers ('' = keiner) */
+  pressluftatmer: string;
   verlauf: Pruefung[];
   geaendert: string;
   /** Gelöscht (bleibt als Vermerk, damit das Löschen beim Zusammenführen nicht verloren geht) */
@@ -136,6 +138,7 @@ export function positionNormalisieren(o: unknown): Position | null {
     filterVerfall: datum(r.filterVerfall),
     tuev: datum(r.tuev),
     bemerkung: text(r.bemerkung),
+    pressluftatmer: text(r.pressluftatmer),
     verlauf,
     geaendert: text(r.geaendert) || new Date(0).toISOString(),
   };

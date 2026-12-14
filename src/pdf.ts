@@ -19,6 +19,7 @@ import {
 } from './fristen';
 import { datenEinbetten } from './pdfdaten';
 import type { Bestand } from './typen';
+import { paare } from './verknuepfung';
 
 const B = 841.89;
 const H = 595.28;
@@ -284,6 +285,24 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date(), opt: PdfOption
         { status: a.status },
       ])
     );
+    // Zusammengehörige Geräte dieser Einheit (Issue #2)
+    const ids = new Set(g.liste.map((a) => a.position.id));
+    const p = paare(b).filter((x) => ids.has(x.pa.id) || ids.has(x.la.id));
+    if (p.length) {
+      r.ueberschrift('Zusammengehörige Geräte (Pressluftatmer – Lungenautomat)');
+      const halb = (B - 2 * RAND) / 2;
+      r.tabelle(
+        [
+          { titel: 'Pressluftatmer: Kennung', breite: 90 },
+          { titel: 'Hersteller / Typ', breite: halb - 170 },
+          { titel: 'Serien-Nr.', breite: 80 },
+          { titel: 'Lungenautomat: Kennung', breite: 90 },
+          { titel: 'Hersteller / Typ', breite: halb - 170 },
+          { titel: 'Serien-Nr.', breite: 80 },
+        ],
+        p.map((x) => [x.pa.kennung, x.pa.typ, x.pa.serie, x.la.kennung, x.la.typ, x.la.serie])
+      );
+    }
   }
 
   r.fusszeilen();

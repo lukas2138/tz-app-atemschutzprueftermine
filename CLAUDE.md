@@ -22,5 +22,8 @@ Ausnahme: rein interne Änderungen ohne sichtbare Auswirkung (Refactoring, Tests
   Ordner auf dem PC). Beim Einlesen wird zusammengeführt, nie überschrieben.
 - Excel-Ausgabe und -Einlesen nutzen den Aufbau der Vorlage (Blatt „Bestand“: Kopf Zeile 5, Daten ab Zeile 6, Spalten A–L;
   Blatt „Einstellungen“: Kopfzeile „Kategorie“, danach „Einheit“). Die Vorlage selbst ist nicht im Repo (enthält Inventardaten).
+- Verknüpfung Lungenautomat ↔ Pressluftatmer (Issue #2): gespeichert nur beim Lungenautomaten (`pressluftatmer` = ID),
+  1:1, Kategorien über die festen IDs `la`/`pa`. Im Link/QR-Code Feld 16 der Position, in Excel Spalte X „Verknüpft mit“
+  (nur eingelesen, wenn der Kopf so heißt – in der Vorlage steht dort eine Hilfsspalte).
 - PDFs tragen die Datei `tz-prueftermine.json` (Format `tz-prueftermine`, siehe `src/codec.ts`). `src/pdfdaten.ts` ist
   gleichlautend in tz-app-meldung, tz-app-atemschutzueberwachung und tz-app-einsatztagebuch – nicht abweichend ändern.

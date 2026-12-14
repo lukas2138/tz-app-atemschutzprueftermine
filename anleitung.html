@@ -32,7 +32,7 @@
         <li><a href="#ueberblick">Überblick</a></li>
         <li><a href="#beginnen">Beginnen: Bestand anlegen oder Excel übernehmen</a></li>
         <li><a href="#uebersicht">Übersicht</a></li>
-        <li><a href="#bestand">Bestand: Positionen erfassen und finden</a></li>
+        <li><a href="#bestand">Bestand: Positionen erfassen, finden, Lungenautomat und Pressluftatmer verknüpfen</a></li>
         <li><a href="#pruefung">Prüfung eintragen</a></li>
         <li><a href="#fristen">So rechnet die App (Fristen und Status)</a></li>
         <li><a href="#einstellungen">Einstellungen</a></li>
@@ -95,7 +95,7 @@
     </section>
 
     <section class="karte" id="bestand">
-      <h2>4. Bestand: Positionen erfassen und finden</h2>
+      <h2>4. Bestand: Positionen erfassen, finden, Lungenautomat und Pressluftatmer verknüpfen</h2>
       <p>Der Reiter <strong>„Bestand“</strong> listet alle Positionen (Zahl in Klammern). Jede Position ist ein Gerät bzw. Teil:
         Pressluftatmer, Lungenautomat, Maske, Filter oder Atemluftflasche.</p>
       <h3>Filtern und Sortieren</h3>
@@ -118,10 +118,28 @@
       </ol>
       <ul>
         <li><strong>„⧉ Kopie anlegen“</strong> speichert die Position und öffnet eine neue mit denselben Angaben, aber ohne
-          Kennung und Serien-Nr. – praktisch für mehrere gleiche Masken oder Geräte.</li>
+          Kennung, Serien-Nr. und Verknüpfung – praktisch für mehrere gleiche Masken oder Geräte.</li>
         <li><strong>„✓ Prüfung eintragen“</strong> im Dialog trägt eine Prüfung nur für diese Position ein.</li>
-        <li><strong>„Position löschen“</strong> (zweimal tippen zum Bestätigen) entfernt die Position aus dem Bestand.</li>
+        <li><strong>„Position löschen“</strong> (zweimal tippen zum Bestätigen) entfernt die Position aus dem Bestand; eine
+          Verknüpfung mit einem Pressluftatmer bzw. Lungenautomaten wird dabei gelöst.</li>
         <li>Unter <strong>„Prüfverlauf“</strong> stehen alle über „Prüfung eintragen“ erfassten Prüfungen der Position.</li>
+      </ul>
+      <h3 id="verknuepfen">Lungenautomat und Pressluftatmer verknüpfen</h3>
+      <p>Um zu kennzeichnen, dass ein Lungenautomat und ein Pressluftatmer zusammengehören:</p>
+      <ol>
+        <li>Den Lungenautomaten öffnen und bei <strong>„Gehört zu Pressluftatmer“</strong> den Pressluftatmer wählen – oder den
+          Pressluftatmer öffnen und bei <strong>„Zugehöriger Lungenautomat“</strong> den Lungenautomaten wählen. Geräte derselben
+          Einheit stehen in der Auswahl oben.</li>
+        <li><strong>„Speichern“</strong>. Die Verknüpfung gilt für beide Geräte.</li>
+      </ol>
+      <ul>
+        <li>Ein Lungenautomat gehört zu höchstens einem Pressluftatmer und umgekehrt. Ist ein Gerät schon mit einem anderen
+          verknüpft, steht das in der Auswahl („bisher mit …“); die neue Zuordnung löst die bisherige.</li>
+        <li><strong>„– keiner –“</strong> löst die Verknüpfung.</li>
+        <li>Im Bestand steht unter der Kennung der Partner, z. B. <code>↔ LA 0028-009946</code> bzw. <code>↔ PA 0028-009712</code>.
+          <em>Suchen</em> findet ein Gerät auch über die Kennung seines Partners.</li>
+        <li>Die Auswahl erscheint nur bei den Kategorien Pressluftatmer und Lungenautomat der Vorlage. Prüftermine und Status
+          bleiben je Gerät getrennt – die Verknüpfung ändert an den Fristen nichts.</li>
       </ul>
     </section>
 
@@ -224,21 +242,23 @@
         <tbody>
           <tr><td><strong>PDF</strong><br><small>„⤓ PDF“, „⎙ Drucken“, „↗ PDF teilen …“</small></td>
             <td>Bericht A4 quer: Übersicht (Gesamt, nach Einheit, nach Kategorie, die 25 dringendsten), danach je Einheit alle
-              Positionen nach Dringlichkeit (Einheiten ohne Positionen nur in der Übersicht). <strong>Zusätzlich stecken alle Daten in der PDF</strong> – sie lässt sich in der App
+              Positionen nach Dringlichkeit (Einheiten ohne Positionen nur in der Übersicht), darunter die
+              zusammengehörigen Pressluftatmer und Lungenautomaten der Einheit. <strong>Zusätzlich stecken alle Daten in der PDF</strong> – sie lässt sich in der App
               wieder einlesen.</td>
             <td>Lesen, Ausdrucken, Weiterleiten an Führungskräfte oder Gerätewart</td></tr>
           <tr><td><strong>Excel</strong><br><small>„⤓ Excel“</small></td>
-            <td>.xlsx im Aufbau der Vorlage: Übersicht, Bestand (Spalten A–L wie Vorlage, M–W berechnet zum Stand), je Einheit ein
-              Blatt, Einstellungen. Lässt sich über „⤒ Excel einlesen“ wieder übernehmen.</td>
+            <td>.xlsx im Aufbau der Vorlage: Übersicht, Bestand (Spalten A–L wie Vorlage, M–W berechnet zum Stand, zusätzlich
+              Spalte X „Verknüpft mit“ mit der Kennung des zugehörigen Geräts), je Einheit ein Blatt, Einstellungen. Lässt sich über
+              „⤒ Excel einlesen“ wieder übernehmen – einschließlich der Verknüpfungen.</td>
             <td>Weiterarbeiten in Excel, Ablage, Weitergabe an Stellen ohne die App</td></tr>
           <tr><td><strong>App-Datei</strong><br><small>„⤓ App-Datei“, „↗ App-Datei teilen …“</small></td>
-            <td>alles inkl. Prüfverlauf und Einstellungen</td>
+            <td>alles inkl. Prüfverlauf, Verknüpfungen und Einstellungen</td>
             <td><strong>Hauptweg</strong>, um auf einem anderen Gerät weiterzuführen – per Messenger, E-Mail, AirDrop, USB-Stick</td></tr>
           <tr><td><strong>Link</strong><br><small>„▦ Link &amp; QR-Code“</small></td>
             <td>alles inkl. Prüfverlauf</td>
             <td>schnell per Messenger oder E-Mail</td></tr>
           <tr><td><strong>QR-Code</strong><br><small>„▦ Link &amp; QR-Code“</small></td>
-            <td>alle Positionen und Einstellungen, <strong>ohne Prüfverlauf</strong></td>
+            <td>alle Positionen, Verknüpfungen und Einstellungen, <strong>ohne Prüfverlauf</strong></td>
             <td>Gerät zu Gerät ohne Netz, oder ausgedruckt</td></tr>
         </tbody>
       </table>
@@ -264,7 +284,9 @@
         <li><strong>Link:</strong> einfach öffnen – der Bestand wird übernommen.</li>
         <li><strong>PDF oder App-Datei:</strong> links <strong>„⤒ Datei einlesen (PDF/App-Datei)“</strong>. Es lassen sich nur
           PDFs aus dieser App einlesen. Eine Sicherung mit mehreren Beständen wird komplett übernommen.</li>
-        <li><strong>Excel:</strong> links <strong>„⤒ Excel einlesen“</strong> – ergibt immer einen <em>neuen</em> Bestand.</li>
+        <li><strong>Excel:</strong> links <strong>„⤒ Excel einlesen“</strong> – ergibt immer einen <em>neuen</em> Bestand.
+          Verknüpfungen werden aus Spalte X „Verknüpft mit“ über die Kennung des Pressluftatmers übernommen (gibt es die Kennung
+          mehrfach, zählt der Pressluftatmer derselben Einheit; ist sie dann nicht eindeutig, bleibt der Lungenautomat unverknüpft).</li>
         <li><strong>QR-Code:</strong> links <strong>„▦ QR-Code einlesen“</strong> → <strong>„Kamera starten“</strong> oder
           <strong>„Foto/Bild wählen“</strong> (Foto oder Screenshot eines Codes). Bei mehreren Codes zeigt die App, wie viele
           schon gelesen sind. Dann „Übernehmen“.</li>

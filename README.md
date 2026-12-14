@@ -18,6 +18,8 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
   letzte Regelprüfung, letzte 6-Jahres-Revision, Filter-Verfalldatum, letzte TÜV-Prüfung, Bemerkung. Filter, Suche, Sortierung,
   Kopie anlegen.
 - **Prüfung eintragen** für mehrere Positionen auf einmal, mit Prüfverlauf je Position.
+- **Lungenautomat ↔ Pressluftatmer verknüpfen** (zusammengehörig, 1:1; `src/verknuepfung.ts`), Anzeige im Bestand, Liste je
+  Einheit in der PDF, Excel-Spalte X „Verknüpft mit“.
 - **Fristberechnung** 1:1 nach den Formeln der Vorlage (`src/fristen.ts`, EDATE wie Excel); Status Überfällig /
   Angaben fehlen / Bald fällig / OK. Mit den Daten der Vorlage gegen die von Excel berechneten Werte abgeglichen.
 - **Einstellungen** wie Blatt „Einstellungen“: Fristen und Vorwarnzeiten je Kategorie, Einheiten, Lagerart, Grundlagen.
@@ -45,6 +47,7 @@ und veröffentlicht `dist/` auf GitHub Pages (`.github/workflows/pages.yml`).
 | `src/typen.ts`, `src/vorgaben.ts` | Datenmodell, Vorgaben aus dem Blatt „Einstellungen“ |
 | `src/fristen.ts` | Fristen, Status, Übersicht (Formeln der Vorlage) |
 | `src/bestand.ts` | Position, Prüfung eintragen, Zusammenführen |
+| `src/verknuepfung.ts` | Lungenautomat ↔ Pressluftatmer |
 | `src/speicher.ts`, `src/ordner.ts` | Browser-Speicher, Ordner auf dem PC |
 | `src/codec.ts` | Link/QR-Kodierung, App-Datei |
 | `src/pdf.ts`, `src/pdfdaten.ts` | PDF-Bericht; Daten in der PDF (`pdfdaten.ts` gleichlautend wie in den anderen TZ-Apps) |

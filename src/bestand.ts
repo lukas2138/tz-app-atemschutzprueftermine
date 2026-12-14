@@ -27,6 +27,7 @@ export function neuePosition(vorlage: Partial<Position> = {}): Position {
     filterVerfall: '',
     tuev: '',
     bemerkung: '',
+    pressluftatmer: '',
     verlauf: [],
     ...vorlage,
     geaendert: new Date().toISOString(),

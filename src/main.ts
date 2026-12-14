@@ -26,6 +26,7 @@ import { KameraLeser, codeAusDatei, kameraVerfuegbar } from './qrleser';
 import * as speicher from './speicher';
 import './thema';
 import type { Bestand, Kategorie, Position, PruefArt } from './typen';
+import { KAT_LA, KAT_PA, kurz, loesen, partner, verknuepfbar, verknuepfen } from './verknuepfung';
 import { FRISTEN_GRUNDLAGE, GRUNDLAGEN, KATEGORIEN_VORGABE, LAGERART_HINWEIS } from './vorgaben';
 
 // ---------- Hilfen ----------
@@ -295,12 +296,21 @@ function gefiltert(): Auswertung[] {
   const s = filter.suche.trim().toLowerCase();
   if (s) {
     liste = liste.filter((a) =>
-      [a.position.kennung, a.position.typ, a.position.serie, a.position.bemerkung, a.kategorie?.name ?? '', a.position.einheit].some((t) => t.toLowerCase().includes(s))
+      [a.position.kennung, a.position.typ, a.position.serie, a.position.bemerkung, a.kategorie?.name ?? '', a.position.einheit, partner(aktiv, a.position)?.kennung ?? ''].some((t) =>
+        t.toLowerCase().includes(s)
+      )
     );
   }
   if (filter.sortierung === 'dringlichkeit') return nachDringlichkeit(liste);
   if (filter.sortierung === 'kennung') return [...liste].sort((a, b) => a.position.kennung.localeCompare(b.position.kennung, 'de', { numeric: true }));
   return liste;
+}
+
+/** „↔ LA 0028-…“ unter der Kennung (Issue #2) */
+function partnerHinweis(p: Position): string {
+  const x = partner(aktiv, p);
+  if (!x) return '';
+  return `<span class="klein-grau" title="zusammengehörig">↔ ${p.kategorie === KAT_PA ? 'LA' : 'PA'} ${esc(x.kennung || '(ohne Kennung)')}</span>`;
 }
 
 function bestandRendern(): void {
@@ -330,7 +340,7 @@ function bestandRendern(): void {
           const gew = auswahl.has(p.id);
           return `<tr class="klickbar${gew ? ' gewaehlt' : ''}" data-id="${p.id}">
         <td class="sp-wahl"><input type="checkbox" data-wahl${gew ? ' checked' : ''} aria-label="auswählen"></td>
-        <td class="mono">${esc(p.kennung) || '<span class="klein-grau">–</span>'}</td>
+        <td class="mono">${esc(p.kennung) || '<span class="klein-grau">–</span>'}${partnerHinweis(p)}</td>
         <td>${esc(a.kategorie?.name ?? '') || '<span class="klein-grau">Kategorie fehlt</span>'}</td>
         <td>${esc(p.einheit)}${einheiten.includes(p.einheit) ? '' : ' <span class="st st-ueber" title="nicht in der Liste der Einheiten">!</span>'}</td>
         <td>${esc(p.typ)}${p.bemerkung ? `<span class="klein-grau">${esc(p.bemerkung)}</span>` : ''}</td>
@@ -425,8 +435,38 @@ function teilKarte(titel: string, t: Teilfrist): string {
   return `<div><small>${esc(titel)}</small><strong class="mono">${datumDe(t.datum) || '–'}</strong>${statusChip(t.status)}</div>`;
 }
 
+const pPartner = $<HTMLSelectElement>('p-partner');
+
+/** Auswahl des zugehörigen Pressluftatmers bzw. Lungenautomaten je nach gewählter Kategorie */
+function partnerAuswahl(p: Position): void {
+  const reihe = $('p-partner-reihe');
+  reihe.hidden = !verknuepfbar(p);
+  if (reihe.hidden) return;
+  const istLa = p.kategorie === KAT_LA;
+  $('p-partner-text').textContent = istLa ? 'Gehört zu Pressluftatmer' : 'Zugehöriger Lungenautomat';
+  const gegen = istLa ? KAT_PA : KAT_LA;
+  const vorher = pPartner.dataset.kategorie === p.kategorie ? pPartner.value : (bearbeitet ? (partner(aktiv, bearbeitet)?.id ?? '') : '');
+  const kandidaten = aktive(aktiv)
+    .filter((x) => x.kategorie === gegen && x.id !== p.id)
+    .sort((a, b) => Number(b.einheit === p.einheit) - Number(a.einheit === p.einheit) || a.kennung.localeCompare(b.kennung, 'de', { numeric: true }));
+  optionen(
+    pPartner,
+    [
+      ['', '– keiner –'],
+      ...kandidaten.map((x): [string, string] => {
+        const belegt = partner(aktiv, x);
+        const frei = !belegt || belegt.id === p.id;
+        return [x.id, `${kurz(x)}${x.einheit ? ' · ' + x.einheit : ''}${frei ? '' : ` (bisher mit ${belegt.kennung || 'ohne Kennung'})`}`];
+      }),
+    ],
+    vorher
+  );
+  pPartner.dataset.kategorie = p.kategorie;
+}
+
 function formularAktualisieren(): void {
   const p = formularPosition();
+  partnerAuswahl(p);
   const k = aktiv.einstellungen.kategorien.find((x) => x.id === p.kategorie);
   const zeigen = (feld: string, an: boolean): void => {
     $(feld).hidden = !an;
@@ -465,6 +505,7 @@ function positionOeffnen(p: Position, neu: boolean): void {
   pf.filterVerfall.value = p.filterVerfall;
   pf.tuev.value = p.tuev;
   pf.bemerkung.value = p.bemerkung;
+  delete pPartner.dataset.kategorie;
   $('typen').innerHTML = [...new Set(aktive(aktiv).map((x) => x.typ).filter(Boolean))].sort().map((t) => `<option value="${esc(t)}">`).join('');
   $('pos-titel').textContent = neu ? 'Neue Position' : `Position ${p.kennung || ''}`.trim();
   $('pos-loeschen').hidden = neu;
@@ -484,6 +525,27 @@ function positionOeffnen(p: Position, neu: boolean): void {
 Object.values(pf).forEach((el) => el.addEventListener('input', formularAktualisieren));
 Object.values(pf).forEach((el) => el.addEventListener('change', formularAktualisieren));
 
+/** Wendet die gewählte Verknüpfung (Issue #2) auf die gespeicherte Position an. Liefert true bei Änderungen. */
+function verknuepfungAnwenden(pos: Position): boolean {
+  const wahl = $('p-partner-reihe').hidden ? '' : pPartner.value;
+  const jetzt = new Date().toISOString();
+  const geaendert: Position[] = [];
+  if (pos.kategorie !== KAT_LA && pos.pressluftatmer) {
+    pos.pressluftatmer = '';
+    pos.geaendert = jetzt;
+    geaendert.push(pos);
+  }
+  if (pos.kategorie === KAT_LA) geaendert.push(...verknuepfen(aktiv, pos.id, wahl, jetzt));
+  else if (pos.kategorie === KAT_PA) {
+    const bisher = partner(aktiv, pos);
+    if ((bisher?.id ?? '') !== wahl) {
+      if (bisher) geaendert.push(...verknuepfen(aktiv, bisher.id, '', jetzt));
+      if (wahl) geaendert.push(...verknuepfen(aktiv, wahl, pos.id, jetzt));
+    }
+  } else geaendert.push(...loesen(aktiv, pos, jetzt));
+  return geaendert.length > 0;
+}
+
 /** Übernimmt das Formular in den Bestand. Liefert die gespeicherte Position oder null. */
 function positionSpeichern(): Position | null {
   const p = formularPosition();
@@ -493,14 +555,20 @@ function positionSpeichern(): Position | null {
     return null;
   }
   const alt = aktiv.positionen.find((x) => x.id === p.id);
-  const vorher = alt ? JSON.stringify({ ...alt, geaendert: '' }) : '';
-  if (vorher === JSON.stringify({ ...p, geaendert: '' })) return alt ?? p;
-  p.geaendert = new Date().toISOString();
-  if (alt) Object.assign(alt, p);
-  else aktiv.positionen.push(p);
-  speichern();
-  render();
-  return alt ?? p;
+  let geaendert = false;
+  if (!alt || JSON.stringify({ ...alt, geaendert: '' }) !== JSON.stringify({ ...p, geaendert: '' })) {
+    p.geaendert = new Date().toISOString();
+    if (alt) Object.assign(alt, p);
+    else aktiv.positionen.push(p);
+    geaendert = true;
+  }
+  const pos = alt ?? p;
+  if (verknuepfungAnwenden(pos)) geaendert = true;
+  if (geaendert) {
+    speichern();
+    render();
+  }
+  return pos;
 }
 
 $('pos-ok').addEventListener('click', () => {
@@ -516,6 +584,7 @@ $('pos-loeschen').addEventListener('click', (ev) => {
   const p = aktiv.positionen.find((x) => x.id === bearbeitet?.id);
   if (p) {
     const jetzt = new Date().toISOString();
+    loesen(aktiv, p, jetzt);
     p.geloescht = jetzt;
     p.geaendert = jetzt;
     auswahl.delete(p.id);
@@ -528,7 +597,7 @@ $('pos-loeschen').addEventListener('click', (ev) => {
 $('pos-kopie').addEventListener('click', () => {
   const p = positionSpeichern();
   if (!p) return;
-  const { id: _id, verlauf: _v, geaendert: _g, geloescht: _l, kennung: _k, serie: _s, ...rest } = p;
+  const { id: _id, verlauf: _v, geaendert: _g, geloescht: _l, kennung: _k, serie: _s, pressluftatmer: _pl, ...rest } = p;
   dlgPos.close();
   positionOeffnen(neuePosition(rest), true);
   melden('Kopie: Kennung und Serien-Nr. eintragen, dann „Speichern“.');
