@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – Atemschutz-Prüftermine</title>
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/thema.ts"></script>
+</head>
+<body class="anleitung-druck">
+  <!--
+    PFLEGEHINWEIS: Diese Anleitung beschreibt den aktuellen Stand der App.
+    Bei JEDER Änderung an Funktionen, Bedienung, Knöpfen, Texten, Fristen, PDF-/Excel-Ausgabe, Speicherung oder Weitergabe
+    ist diese Datei im selben Commit mit anzupassen (siehe CLAUDE.md). test/anleitung.test.ts prüft die Knöpfe.
+  -->
+  <header class="kopf">
+    <a class="knopf-start" href="./">←&nbsp;Zur App</a>
+    <a class="knopf-start nur-breit" href="https://lukas2138.github.io/tz-app-startseite/">Alle Apps</a>
+    <h1>Anleitung</h1>
+    <span style="margin-left:auto"></span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf-start" onclick="window.print()">⎙<span class="nur-breit">&nbsp;Drucken</span></button>
+  </header>
+
+  <main class="textseite anleitung">
+    <section class="karte">
+      <h2>Inhalt</h2>
+      <ol class="inhalt">
+        <li><a href="#ueberblick">Überblick</a></li>
+        <li><a href="#beginnen">Beginnen: Bestand anlegen oder Excel übernehmen</a></li>
+        <li><a href="#uebersicht">Übersicht</a></li>
+        <li><a href="#bestand">Bestand: Positionen erfassen und finden</a></li>
+        <li><a href="#pruefung">Prüfung eintragen</a></li>
+        <li><a href="#fristen">So rechnet die App (Fristen und Status)</a></li>
+        <li><a href="#einstellungen">Einstellungen</a></li>
+        <li><a href="#speichern">Speicherung: Browser und Ordner auf dem PC</a></li>
+        <li><a href="#weitergabe">Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</a></li>
+        <li><a href="#empfangen">Empfangen und Zusammenführen</a></li>
+        <li><a href="#liste">Mehrere Bestände, Löschen</a></li>
+        <li><a href="#darstellung">Darstellung hell/dunkel</a></li>
+        <li><a href="#wichtig">Wichtig zu wissen</a></li>
+      </ol>
+    </section>
+
+    <section class="karte" id="ueberblick">
+      <h2>1. Überblick</h2>
+      <p>Die App überwacht die <strong>Prüftermine der Atemschutzausstattung</strong>: Pressluftatmer, Lungenautomaten,
+        Atemanschlüsse (Masken), Atemschutzfilter und Atemluftflaschen – Regelprüfung, 6-Jahres-Revision, Filter-Haltbarkeit
+        und TÜV-Prüfung. Inhalte, Spalten, Fristen und Rechenregeln entsprechen der bisher genutzten Excel-Vorlage
+        „Atemschutzgeräte – Prüfterminüberwachung“ (Blätter Übersicht, Bestand, je Einheit, Einstellungen).</p>
+      <ul>
+        <li>Alle Daten bleiben <strong>lokal auf dem Gerät</strong> im Browser – kein Login, kein Server. Zusätzlich kann jeder
+          Bestand automatisch in einen <strong>Ordner auf dem PC</strong> gespeichert werden (siehe <a href="#speichern">Speicherung</a>).</li>
+        <li>Alle Fristen werden zum heutigen Datum berechnet (Anzeige oben bei <strong>„Stand“</strong>).</li>
+        <li>Die App funktioniert nach dem ersten Aufruf auch <strong>ohne Internet</strong> und lässt sich über das Browser-Menü
+          („Zum Startbildschirm hinzufügen“ bzw. „App installieren“) wie eine App installieren.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="beginnen">
+      <h2>2. Beginnen: Bestand anlegen oder Excel übernehmen</h2>
+      <p>Ein <strong>Bestand</strong> entspricht einer Excel-Datei der Vorlage: alle Positionen mit Einstellungen.</p>
+      <h3>Bisherige Excel-Vorlage übernehmen</h3>
+      <ol>
+        <li>Links (auf dem Handy über <strong>☰</strong>) <strong>„⤒ Excel einlesen“</strong> tippen.</li>
+        <li>Die bisherige Datei <code>Atemschutzgeraete_Pruefterminueberwachung.xlsx</code> wählen.</li>
+        <li>Die App legt einen neuen Bestand an: alle Zeilen aus dem Blatt „Bestand“ (Spalten A–L ab Zeile 6) sowie Fristen,
+          Vorwarnzeiten, Hinweise und Einheiten aus dem Blatt „Einstellungen“. Oben bei <strong>„Bestand“</strong> die
+          Bezeichnung anpassen, z. B. „OV Lehrte – Atemschutz“.</li>
+      </ol>
+      <p class="hinweis">Auch Excel-Dateien, die die App selbst erzeugt hat, lassen sich so wieder einlesen. Kategorien, die im
+        Blatt „Bestand“ stehen, aber nicht in den Einstellungen, meldet die App; diese Positionen stehen dann bei „Angaben fehlen“.</p>
+      <h3>Neu beginnen</h3>
+      <p>Oben rechts <strong>„+ Neuer Bestand“</strong> tippen (beim ersten Start ist schon ein leerer Bestand offen), eine
+        Bezeichnung eintragen und unter <a href="#bestand">„Bestand“</a> Positionen anlegen. Fristen und Einheiten sind mit den
+        Werten der Vorlage vorbelegt.</p>
+    </section>
+
+    <section class="karte" id="uebersicht">
+      <h2>3. Übersicht</h2>
+      <p>Der Reiter <strong>„Übersicht“</strong> entspricht dem Blatt „Übersicht“ der Vorlage:</p>
+      <ul>
+        <li><strong>Gesamtbestand aller Einheiten</strong> als Kacheln: Gesamt, OK, Bald fällig, Überfällig, Angaben fehlen.</li>
+        <li>Fehlt bei Positionen die Einheit oder steht sie nicht in der Liste der Einheiten, erscheint ein Warnhinweis.</li>
+        <li><strong>Nach Einheit</strong> und <strong>Nach Kategorie</strong>: Anzahl je Status.</li>
+        <li><strong>Die 25 dringendsten Positionen</strong>: überfällig und fehlende Angaben zuerst, danach nach Fälligkeit.
+          Unter dem Datum steht, welche Frist fällig ist bzw. welche Angabe fehlt.</li>
+      </ul>
+      <p>Ein Tipp auf eine <strong>Kachel</strong>, eine <strong>Einheit</strong> oder eine <strong>Kategorie</strong> öffnet den
+        Bestand passend gefiltert und nach Dringlichkeit sortiert – das ist die Ansicht je Einheit wie in den Einheiten-Blättern
+        der Vorlage. Ein Tipp auf eine Zeile der dringendsten Positionen öffnet die Position.</p>
+    </section>
+
+    <section class="karte" id="bestand">
+      <h2>4. Bestand: Positionen erfassen und finden</h2>
+      <p>Der Reiter <strong>„Bestand“</strong> listet alle Positionen (Zahl in Klammern). Jede Position ist ein Gerät bzw. Teil:
+        Pressluftatmer, Lungenautomat, Maske, Filter oder Atemluftflasche.</p>
+      <h3>Filtern und Sortieren</h3>
+      <p>Über <em>Einheit</em>, <em>Kategorie</em>, <em>Status</em> und <em>Suchen</em> (Kennung, Typ, Serien-Nr., Bemerkung …)
+        eingrenzen. <em>Sortierung</em>: nach Dringlichkeit (wie die Einheiten-Blätter), wie eingegeben oder nach Kennung.
+        Die Spalte <em>Nächste Fälligkeit</em> zeigt das früheste Datum und darunter, welche Frist es ist.</p>
+      <h3>Position anlegen oder ändern</h3>
+      <ol>
+        <li><strong>„+ Position“</strong> tippen bzw. eine Zeile antippen. Ist nach Einheit oder Kategorie gefiltert, ist diese
+          bei einer neuen Position schon vorbelegt.</li>
+        <li>Felder wie in der Vorlage: <em>Kennung / Inventar-Nr.</em>, <em>Kategorie</em> (Pflicht), <em>Einheit</em>,
+          <em>Hersteller / Typ</em> (bereits verwendete Typen werden vorgeschlagen), <em>Serien-Nr. / Charge</em>,
+          <em>Herstelldatum (MM.JJJJ)</em>, <em>Lagerart</em>, <em>Letzte Regelprüfung</em>, <em>Letzte 6-Jahres-Revision</em>,
+          <em>Filter: Verfalldatum</em>, <em>Flasche: letzte TÜV-Prüfung</em>, <em>Bemerkung</em>.</li>
+        <li>Es werden nur die Datumsfelder gezeigt, die für die Kategorie gelten (Filter: nur Verfalldatum; Atemluftflasche: nur
+          TÜV-Prüfung; übrige: Herstelldatum, Regelprüfung, 6-Jahres-Revision). Bereits ausgefüllte Felder bleiben sichtbar.
+          Unter der Kategorie steht ihr Hinweis aus den Einstellungen.</li>
+        <li>Unten rechnet die App sofort mit: nächste Termine mit Status und die nächste Fälligkeit.</li>
+        <li><strong>„Speichern“</strong>.</li>
+      </ol>
+      <ul>
+        <li><strong>„⧉ Kopie anlegen“</strong> speichert die Position und öffnet eine neue mit denselben Angaben, aber ohne
+          Kennung und Serien-Nr. – praktisch für mehrere gleiche Masken oder Geräte.</li>
+        <li><strong>„✓ Prüfung eintragen“</strong> im Dialog trägt eine Prüfung nur für diese Position ein.</li>
+        <li><strong>„Position löschen“</strong> (zweimal tippen zum Bestätigen) entfernt die Position aus dem Bestand.</li>
+        <li>Unter <strong>„Prüfverlauf“</strong> stehen alle über „Prüfung eintragen“ erfassten Prüfungen der Position.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="pruefung">
+      <h2>5. Prüfung eintragen</h2>
+      <p>Nach einer Prüfung muss nicht jede Position einzeln geändert werden:</p>
+      <ol>
+        <li>Im Reiter „Bestand“ die geprüften Positionen über die Kästchen links auswählen (das Kästchen im Tabellenkopf wählt alle
+          angezeigten, z. B. nach Filter „Einheit: B“, „Kategorie: Atemanschluss (Maske)“).</li>
+        <li><strong>„✓ Prüfung eintragen“</strong> tippen (die Zahl zeigt, wie viele ausgewählt sind).</li>
+        <li><em>Was wurde gemacht?</em>: Regelprüfung, 6-Jahres-Revision, TÜV-Prüfung oder Filter getauscht (neues Verfalldatum).
+          Es stehen nur Arten zur Wahl, die für die gewählten Positionen gelten; gilt eine Art nur für einen Teil, steht das dabei.</li>
+        <li>Datum (vorbelegt mit heute; bei Filtertausch das neue Verfalldatum), <em>Geprüft von</em> (wird gemerkt) und optional
+          eine Bemerkung eintragen, dann <strong>„Eintragen“</strong>.</li>
+      </ol>
+      <p>Das Datum wird bei „Letzte …“ eingetragen und im Prüfverlauf vermerkt. Ist bei einer Position schon ein jüngeres Datum
+        eingetragen, bleibt es stehen – die Prüfung wird dann nur im Prüfverlauf vermerkt. Ein Datum in der Zukunft wird
+        abgelehnt (außer beim Verfalldatum).</p>
+    </section>
+
+    <section class="karte" id="fristen">
+      <h2>6. So rechnet die App (Fristen und Status)</h2>
+      <p>Die Rechenregeln sind die der Excel-Vorlage (Blatt „Bestand“, berechnete Spalten):</p>
+      <table class="vergleich">
+        <thead><tr><th>Wert</th><th>Berechnung</th></tr></thead>
+        <tbody>
+          <tr><td>Nächste Regelprüfung</td><td>letzte Regelprüfung + Intervall der Kategorie in Monaten – je nach Lagerart „mobil“ oder „stationär“</td></tr>
+          <tr><td>Nächste 6-Jahres-Revision</td><td>letzte 6-Jahres-Revision + Intervall; ist keine eingetragen, ab Herstelldatum</td></tr>
+          <tr><td>Filter haltbar bis</td><td>das eingetragene Verfalldatum (nur Kategorien mit „Verfalldatum überwachen“)</td></tr>
+          <tr><td>Nächste TÜV-Prüfung</td><td>letzte TÜV-Prüfung + Intervall TÜV</td></tr>
+          <tr><td>Nächste Fälligkeit</td><td>das früheste dieser Daten; bei „Angaben fehlen“ leer</td></tr>
+          <tr><td>Tage bis Fälligkeit</td><td>Nächste Fälligkeit minus heute (negativ = überschritten)</td></tr>
+        </tbody>
+      </table>
+      <p>Monate werden wie in Excel (EDATE) addiert: Gibt es den Tag im Zielmonat nicht, gilt der Monatsletzte
+        (31.01. + 1 Monat = 28.02.). Ein Intervall von 0 bzw. ein leeres Feld bedeutet: Prüfung für diese Kategorie nicht
+        anzuwenden.</p>
+      <h3>Status je Frist und Gesamtstatus</h3>
+      <ul>
+        <li><span class="st st-ueber">Überfällig</span> – Frist überschritten (Datum vor heute).</li>
+        <li><span class="st st-bald">Bald fällig</span> – Frist liegt innerhalb der Vorwarnzeit (Regelprüfung: Vorwarnzeit
+          Regelprüfung; Revision, Filter, TÜV: Vorwarnzeit Revision / Haltbarkeit / TÜV; jeweils einschließlich des letzten Tages).</li>
+        <li><span class="st st-ok">OK</span> – Frist nicht in Sicht.</li>
+        <li><span class="st st-fehlt">Angaben fehlen</span> – nötiges Datum nicht eingetragen (wird nie als „OK“ gewertet).
+          Auch eine Position ohne Kategorie steht hier.</li>
+      </ul>
+      <p>Der Gesamtstatus einer Position ist der „schlechteste“: Überfällig vor Angaben fehlen vor Bald fällig vor OK.
+        „Nach Dringlichkeit“ sortiert in dieser Reihenfolge, innerhalb gleichen Status nach Fälligkeit.</p>
+    </section>
+
+    <section class="karte" id="einstellungen">
+      <h2>7. Einstellungen</h2>
+      <p>Der Reiter <strong>„Einstellungen“</strong> entspricht dem Blatt „Einstellungen“ der Vorlage und gilt für den
+        geöffneten Bestand.</p>
+      <ul>
+        <li><strong>1. Fristen und Vorwarnzeiten je Kategorie</strong>: Regelprüfung mobil/stationär, 6-Jahres-Revision,
+          TÜV-Prüfung (Monate), Vorwarnzeiten (Tage), „Verfalldatum überwachen“ und Hinweis. Vorbelegt mit den Werten der
+          Vorlage (Maximalfristen nach DGUV Regel 112-190, DGUV Information 205-013 und BetrSichV). Strengere Herstellervorgaben
+          gehen vor – dann den kürzeren Wert eintragen. Änderungen wirken sofort auf alle Positionen.</li>
+        <li><strong>„+ Kategorie“</strong> legt eine weitere Kategorie an; Name und Werte direkt in der Tabelle eintragen.
+          Eine Kategorie lässt sich mit ✕ nur entfernen, wenn keine Position sie verwendet.</li>
+        <li><strong>„↺ Fristen der Vorlage wiederherstellen“</strong> (zweimal tippen) setzt die fünf Kategorien der Vorlage auf
+          ihre ursprünglichen Werte und Hinweise zurück; eigene Kategorien bleiben.</li>
+        <li><strong>2. Einheiten</strong>: Auswahlliste für „Einheit“ (vorbelegt ZTr, B, FGr SB, FGr N, CBRN-TZ). Neue Einheit
+          eintragen und <strong>„+ Einheit“</strong> tippen; mit ▲ die Reihenfolge ändern; ✕ entfernt eine unbenutzte Einheit.
+          Wird eine Einheit umbenannt, ändert sich die Einheit auch bei allen ihren Positionen.</li>
+        <li><strong>3. Lagerart</strong> und <strong>4. Grundlagen und Hinweise</strong> wie in der Vorlage.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="speichern">
+      <h2>8. Speicherung: Browser und Ordner auf dem PC</h2>
+      <h3>Im Browser</h3>
+      <p>Jede Änderung wird sofort im Browser gespeichert. Beim Start bittet die App den Browser, die Daten
+        <strong>dauerhaft</strong> zu behalten (links unter „Speicherung“ steht, ob der Browser das zugesagt hat). Trotzdem gilt:
+        Werden die Browserdaten gelöscht, sind die Daten im Browser weg – deshalb zusätzlich einen Ordner verwenden oder
+        regelmäßig sichern.</p>
+      <h3>In einem Ordner auf dem PC (Chrome und Edge am PC)</h3>
+      <ol>
+        <li>Links unter „Speicherung“ <strong>„📁 Ordner wählen“</strong> tippen und einen Ordner wählen (z. B. auf dem
+          Netzlaufwerk oder in OneDrive). Der Browser fragt, ob die App dort speichern darf.</li>
+        <li>Ab jetzt wird jeder Bestand nach jeder Änderung als App-Datei <code>Prueftermine &lt;Bezeichnung&gt;.prueftermine.json</code>
+          in diesen Ordner geschrieben. Oben im Kopf steht dann „Daten lokal und im Ordner …“.</li>
+        <li>Beim Start und beim Zurückkehren in die App liest die App die Dateien im Ordner und führt sie mit den Daten im Browser
+          zusammen (siehe <a href="#empfangen">Zusammenführen</a>). So können <strong>mehrere PCs denselben Ordner</strong> nutzen,
+          und nach dem Löschen der Browserdaten ist alles wieder da. <strong>„⟳ Mit Ordner abgleichen“</strong> macht das sofort.</li>
+        <li>Nach einem Neustart des Browsers verlangt dieser oft eine erneute Erlaubnis: dann
+          <strong>„📁 Ordner wieder verbinden“</strong> tippen.</li>
+        <li><strong>„Ordner trennen“</strong> (zweimal tippen) beendet das Speichern im Ordner; die Dateien dort bleiben erhalten.</li>
+      </ol>
+      <p class="hinweis">Andere Browser (Firefox, Safari) und Handys können nicht in einen Ordner schreiben – dort regelmäßig
+        <strong>„⤓ Alle als Datei sichern“</strong> nutzen (eine Datei mit allen Beständen, einlesen über „⤒ Datei einlesen“).</p>
+    </section>
+
+    <section class="karte" id="weitergabe">
+      <h2>9. Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</h2>
+      <p>Die Knöpfe unten auf der Seite gelten für den geöffneten Bestand:</p>
+      <table class="vergleich">
+        <thead><tr><th>Weg</th><th>enthält</th><th>geeignet für</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PDF</strong><br><small>„⤓ PDF“, „⎙ Drucken“, „↗ PDF teilen …“</small></td>
+            <td>Bericht A4 quer: Übersicht (Gesamt, nach Einheit, nach Kategorie, die 25 dringendsten), danach je Einheit alle
+              Positionen nach Dringlichkeit (Einheiten ohne Positionen nur in der Übersicht). <strong>Zusätzlich stecken alle Daten in der PDF</strong> – sie lässt sich in der App
+              wieder einlesen.</td>
+            <td>Lesen, Ausdrucken, Weiterleiten an Führungskräfte oder Gerätewart</td></tr>
+          <tr><td><strong>Excel</strong><br><small>„⤓ Excel“</small></td>
+            <td>.xlsx im Aufbau der Vorlage: Übersicht, Bestand (Spalten A–L wie Vorlage, M–W berechnet zum Stand), je Einheit ein
+              Blatt, Einstellungen. Lässt sich über „⤒ Excel einlesen“ wieder übernehmen.</td>
+            <td>Weiterarbeiten in Excel, Ablage, Weitergabe an Stellen ohne die App</td></tr>
+          <tr><td><strong>App-Datei</strong><br><small>„⤓ App-Datei“, „↗ App-Datei teilen …“</small></td>
+            <td>alles inkl. Prüfverlauf und Einstellungen</td>
+            <td><strong>Hauptweg</strong>, um auf einem anderen Gerät weiterzuführen – per Messenger, E-Mail, AirDrop, USB-Stick</td></tr>
+          <tr><td><strong>Link</strong><br><small>„▦ Link &amp; QR-Code“</small></td>
+            <td>alles inkl. Prüfverlauf</td>
+            <td>schnell per Messenger oder E-Mail</td></tr>
+          <tr><td><strong>QR-Code</strong><br><small>„▦ Link &amp; QR-Code“</small></td>
+            <td>alle Positionen und Einstellungen, <strong>ohne Prüfverlauf</strong></td>
+            <td>Gerät zu Gerät ohne Netz, oder ausgedruckt</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Die Dateinamen enthalten Bezeichnung und Stand, z. B. <code>Prueftermine OV Lehrte Stand 2026-12-14.pdf</code>.</li>
+        <li>„↗ PDF teilen …“ und „↗ App-Datei teilen …“ öffnen das Teilen-Menü des Geräts; sie erscheinen nur, wenn der Browser das
+          kann. Lehnt der Browser ab, wird die Datei stattdessen gespeichert. Je nach Browser heißt die App-Datei
+          <code>….prueftermine.json</code> oder <code>….prueftermine.txt</code> – der Inhalt ist derselbe.</li>
+        <li>Im Dialog „Link &amp; QR-Code“: <strong>„Link kopieren“</strong>, <strong>„Link teilen …“</strong>,
+          <strong>„QR-Code als PNG“</strong> (der angezeigte Code) und <strong>„QR-Codes als PDF“</strong> (alle Codes zum
+          Ausdrucken). Ein großer Bestand wird auf <strong>mehrere QR-Codes</strong> verteilt („Code 1 von 4“ – mit ‹ › blättern);
+          alle nacheinander einlesen.</li>
+        <li>Link und QR-Code verweisen auf <code>https://atemschutzprueftermine.tz-lehrte.de/</code>. Die Daten stehen hinter dem „#“
+          und werden nicht an einen Server übertragen.</li>
+        <li>Weitergegeben wird immer der <strong>Stand jetzt</strong> – spätere Änderungen bitte erneut weitergeben (oder den
+          gemeinsamen Ordner nutzen).</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="empfangen">
+      <h2>10. Empfangen und Zusammenführen</h2>
+      <ul>
+        <li><strong>Link:</strong> einfach öffnen – der Bestand wird übernommen.</li>
+        <li><strong>PDF oder App-Datei:</strong> links <strong>„⤒ Datei einlesen (PDF/App-Datei)“</strong>. Es lassen sich nur
+          PDFs aus dieser App einlesen. Eine Sicherung mit mehreren Beständen wird komplett übernommen.</li>
+        <li><strong>Excel:</strong> links <strong>„⤒ Excel einlesen“</strong> – ergibt immer einen <em>neuen</em> Bestand.</li>
+        <li><strong>QR-Code:</strong> links <strong>„▦ QR-Code einlesen“</strong> → <strong>„Kamera starten“</strong> oder
+          <strong>„Foto/Bild wählen“</strong> (Foto oder Screenshot eines Codes). Bei mehreren Codes zeigt die App, wie viele
+          schon gelesen sind. Dann „Übernehmen“.</li>
+        <li><strong>Handy als Scanner (PC ohne Kamera):</strong> Am PC „▦ QR-Code einlesen“ → <strong>„📱 Handy als Scanner“</strong>.
+          Der PC zeigt einen Code; diesen mit der Kamera des Smartphones scannen. Die App öffnet sich auf dem Handy als
+          <strong>„Scanner für PC“</strong> und verbindet sich. Jeder QR-Code, den das Handy dann liest, wird an den PC übertragen
+          und dort eingelesen. Mit <strong>„Beenden“</strong> (Handy) bzw. <strong>„Verbindung beenden“</strong> (PC) trennen.
+          <br><small>Für den Verbindungsaufbau brauchen PC und Handy Internet; vermittelt wird über den öffentlichen Dienst PeerJS.
+          Die gescannten Inhalte gehen verschlüsselt direkt von Gerät zu Gerät.</small></li>
+      </ul>
+      <h3>Was beim Einlesen passiert</h3>
+      <ul>
+        <li>Ist der Bestand auf dem Gerät noch nicht vorhanden, wird er angelegt.</li>
+        <li>Ist er vorhanden, werden die Fassungen <strong>zusammengeführt</strong>: Neue Positionen kommen hinzu; bei Positionen, die
+          es in beiden Fassungen gibt, gilt die <strong>zuletzt geänderte</strong>; Prüfvermerke beider Fassungen bleiben alle
+          erhalten; eine gelöschte Position bleibt gelöscht, wenn das Löschen jünger ist als die letzte Änderung. Für die
+          Einstellungen gilt die zuletzt geänderte Fassung. Die App meldet, wie viele Positionen neu bzw. aktualisiert sind.</li>
+        <li>Ein noch leerer, unbenannter Bestand (z. B. beim ersten Start angelegt) wird beim Einlesen entfernt.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="liste">
+      <h2>11. Mehrere Bestände, Löschen</h2>
+      <ul>
+        <li>Links (auf dem Handy über <strong>☰</strong>) stehen alle Bestände auf dem Gerät mit Anzahl der Positionen und der
+          überfälligen bzw. bald fälligen; antippen zum Öffnen.</li>
+        <li><strong>„Vom Gerät löschen“</strong> entfernt den geöffneten Bestand von diesem Gerät (nach Rückfrage; dort kann mit
+          <strong>„⤓ App-Datei sichern“</strong> vorher noch gesichert werden). Ist ein Ordner verbunden, wird auch die Datei des
+          Bestands im Ordner gelöscht. Weitergegebene Fassungen auf anderen Geräten bleiben erhalten.</li>
+        <li><strong>„← Alle Apps“</strong> führt zur Übersicht der TZ-Apps, <strong>„Anleitung“</strong> (auf dem Handy „?“)
+          zu dieser Seite.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="darstellung">
+      <h2>12. Darstellung hell/dunkel</h2>
+      <p>Oben im Kopf schaltet der Knopf <strong>„Darstellung: Automatisch“</strong> (auf dem Handy nur das Symbol) bei jedem
+        Tippen weiter: <strong>Automatisch → Hell → Dunkel</strong> → Automatisch … „Automatisch“ übernimmt die Systemeinstellung.
+        Die Wahl bleibt auf dem Gerät gespeichert und gilt auch für Anleitung und Impressum. PDF, Excel und Ausdruck sind davon nicht betroffen.</p>
+    </section>
+
+    <section class="karte" id="wichtig">
+      <h2>13. Wichtig zu wissen</h2>
+      <ul>
+        <li>Die vorbelegten Fristen stammen aus der Excel-Vorlage. Bitte vor Inbetriebnahme mit der gültigen Fassung der THW-DV 7
+          und den Gebrauchsanleitungen der Hersteller abgleichen (siehe „Einstellungen → 4. Grundlagen und Hinweise“).</li>
+        <li>„Heute“ kommt von der Uhr des Geräts – sie sollte richtig gehen. Um Mitternacht rechnet die App automatisch neu.</li>
+        <li>Bei Flaschen aus Verbundwerkstoff gilt zusätzlich eine vom Hersteller begrenzte Lebensdauer – diese wird nicht überwacht.</li>
+        <li>Ohne Ordner liegen die Daten <strong>nur im Browser dieses Geräts</strong>. Im privaten Modus gehen sie beim Schließen
+          verloren.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <a href="./">Atemschutz-Prüftermine</a> ·
+    <a href="https://github.com/lukas2138/tz-app-atemschutzprueftermine" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atemschutz-Prüftermine – TZ-App</title>
+  <meta name="description" content="Prüftermine von Atemschutzausstattung überwachen (Regelprüfung, 6-Jahres-Revision, Filter-Haltbarkeit, TÜV) – Übersicht, Einheiten, PDF, Excel, App-Datei, Link und QR-Code. Daten bleiben lokal im Browser.">
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="kopf">
+    <button class="nur-mobil knopf-flach" id="btn-liste" aria-label="Liste anzeigen">☰</button>
+    <a class="knopf-start" id="btn-apps" href="https://lukas2138.github.io/tz-app-startseite/" title="Zur Übersicht aller TZ-Apps">←&nbsp;<span class="nur-breit">Alle </span>Apps</a>
+    <a class="knopf-start" id="btn-anleitung" href="anleitung.html" title="Anleitung: Nutzung und Möglichkeiten der App"><span class="nur-breit">Anleitung</span><span class="nur-schmal">?</span></a>
+    <h1>Atemschutz-Prüftermine</h1>
+    <span class="kopf-hinweis" id="kopf-hinweis">Daten bleiben lokal auf diesem Gerät</span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf primaer" id="btn-neu"><span class="nur-breit">+ Neuer Bestand</span><span class="nur-schmal">+ Neu</span></button>
+  </header>
+
+  <div class="raster">
+    <aside class="liste" id="liste">
+      <h2>Bestände</h2>
+      <ul id="bestaende"></ul>
+      <div class="liste-aktionen">
+        <h3>Speicherung</h3>
+        <p class="hinweis" id="speicher-dauerhaft"></p>
+        <div id="ordner-bereich">
+          <p class="hinweis" id="ordner-status"></p>
+          <div class="start-sicherung">
+            <button class="knopf" id="btn-ordner" title="Ordner auf dem PC wählen, in den jeder Bestand nach jeder Änderung als App-Datei geschrieben wird">📁 Ordner wählen</button>
+            <button class="knopf" id="btn-ordner-erlauben" hidden title="Nach einem Neustart des Browsers den Zugriff auf den Ordner wieder erlauben">📁 Ordner wieder verbinden</button>
+            <button class="knopf" id="btn-ordner-abgleich" hidden title="Dateien im Ordner jetzt einlesen und zusammenführen">⟳ Mit Ordner abgleichen</button>
+            <button class="knopf-flach" id="btn-ordner-trennen" hidden>Ordner trennen</button>
+          </div>
+        </div>
+        <button class="knopf" id="btn-alle-sichern">⤓ Alle als Datei sichern</button>
+        <h3>Weitergabe empfangen</h3>
+        <button class="knopf" id="btn-qr-lesen">▦ QR-Code einlesen</button>
+        <label class="knopf">⤒ Datei einlesen (PDF/App-Datei)<input type="file" id="datei-import" accept="application/pdf,.pdf,application/json,.json,text/plain,.txt" hidden></label>
+        <label class="knopf" title="Bisherige Excel-Vorlage oder eine von der App erzeugte Excel-Datei als neuen Bestand übernehmen">⤒ Excel einlesen<input type="file" id="excel-import" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+        <p class="hinweis">Ist derselbe Bestand schon vorhanden, werden die Fassungen zusammengeführt – je Position gilt die zuletzt geänderte, Prüfvermerke bleiben alle erhalten.</p>
+      </div>
+    </aside>
+
+    <main class="editor" id="editor">
+      <section class="karte">
+        <div class="kopf-tabelle">
+          <label class="feld feld-breit">Bestand
+            <input id="f-name" autocomplete="off" placeholder="Bezeichnung, z. B. OV Lehrte – Atemschutz">
+          </label>
+          <div class="feld feld-fest">Stand
+            <output id="f-stand" title="Alle Fristen werden zum heutigen Datum berechnet">–</output>
+          </div>
+        </div>
+        <nav class="reiter" role="tablist">
+          <button class="reiter-knopf aktiv" data-reiter="uebersicht" role="tab">Übersicht</button>
+          <button class="reiter-knopf" data-reiter="bestand" role="tab">Bestand <span class="zahl" id="reiter-zahl"></span></button>
+          <button class="reiter-knopf" data-reiter="einstellungen" role="tab">Einstellungen</button>
+        </nav>
+      </section>
+
+      <!-- Übersicht -->
+      <div class="ansicht" id="ansicht-uebersicht">
+        <section class="karte">
+          <div class="abschnitt-kopf"><h2>Gesamtbestand aller Einheiten</h2></div>
+          <div class="kacheln" id="kacheln"></div>
+          <p class="warnung" id="ohne-einheit" hidden></p>
+          <p class="hinweis">Überfällig = Frist überschritten · Bald fällig = innerhalb der Vorwarnzeit (siehe „Einstellungen“) · OK = Frist nicht in Sicht · Angaben fehlen = nötiges Datum nicht eingetragen. Kachel, Einheit oder Kategorie antippen öffnet den passend gefilterten Bestand.</p>
+        </section>
+        <div class="zwei-spalten">
+          <section class="karte">
+            <h2>Nach Einheit</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-einheit"></table></div>
+          </section>
+          <section class="karte">
+            <h2>Nach Kategorie</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-kategorie"></table></div>
+          </section>
+        </div>
+        <section class="karte">
+          <h2>Die 25 dringendsten Positionen</h2>
+          <p class="hinweis">Überfällig und fehlende Angaben zuerst, danach nach Fälligkeit. Zeile antippen öffnet die Position.</p>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-dringend"></table></div>
+        </section>
+      </div>
+
+      <!-- Bestand -->
+      <div class="ansicht" id="ansicht-bestand" hidden>
+        <section class="karte">
+          <div class="abschnitt-kopf">
+            <h2>Bestand – Atemschutzgeräte und Zubehör</h2>
+            <div class="aktionen">
+              <button class="knopf primaer" id="btn-position-neu">+ Position</button>
+              <button class="knopf" id="btn-pruefung" disabled title="Für die ausgewählten Positionen eine durchgeführte Prüfung eintragen">✓ Prüfung eintragen</button>
+            </div>
+          </div>
+          <div class="filter">
+            <label class="feld">Einheit<select id="flt-einheit"></select></label>
+            <label class="feld">Kategorie<select id="flt-kategorie"></select></label>
+            <label class="feld">Status<select id="flt-status"></select></label>
+            <label class="feld">Sortierung<select id="flt-sortierung">
+              <option value="dringlichkeit">nach Dringlichkeit</option>
+              <option value="eingabe">wie eingegeben</option>
+              <option value="kennung">nach Kennung</option>
+            </select></label>
+            <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Kennung, Typ, Serien-Nr., Bemerkung …" autocomplete="off"></label>
+          </div>
+          <p class="hinweis" id="bestand-info"></p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle bestand-tabelle">
+              <thead>
+                <tr>
+                  <th class="sp-wahl"><input type="checkbox" id="alle-waehlen" aria-label="Alle angezeigten auswählen"></th>
+                  <th>Kennung</th><th>Kategorie</th><th>Einheit</th><th>Hersteller / Typ</th><th class="nur-breit-zelle">Serien-Nr.</th>
+                  <th>Nächste Fälligkeit</th><th class="rechts">Tage</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="positionen"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Einstellungen -->
+      <div class="ansicht" id="ansicht-einstellungen" hidden>
+        <section class="karte">
+          <h2>1. Fristen und Vorwarnzeiten je Kategorie</h2>
+          <p class="hinweis" id="fristen-grundlage"></p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle fristen-tabelle">
+              <thead>
+                <tr>
+                  <th>Kategorie</th>
+                  <th>Regelprüfung mobil gelagert [Monate]</th>
+                  <th>Regelprüfung stationär gelagert [Monate]</th>
+                  <th>6-Jahres-Revision [Monate]</th>
+                  <th>TÜV-Prüfung (Druckbehälter) [Monate]</th>
+                  <th>Vorwarnzeit Regelprüfung [Tage]</th>
+                  <th>Vorwarnzeit Revision / Haltbarkeit / TÜV [Tage]</th>
+                  <th>Verfalldatum überwachen</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="fristen"></tbody>
+            </table>
+          </div>
+          <div class="aktionen abstand">
+            <button class="knopf" id="btn-kategorie-neu">+ Kategorie</button>
+            <button class="knopf" id="btn-vorgaben">↺ Fristen der Vorlage wiederherstellen</button>
+          </div>
+          <p class="hinweis">Leeres Feld bzw. 0 = Prüfung für diese Kategorie nicht anzuwenden. Strengere Herstellervorgaben gehen vor – dann hier den kürzeren Wert eintragen. Eine Kategorie lässt sich nur entfernen, wenn keine Position sie verwendet.</p>
+        </section>
+        <section class="karte">
+          <h2>2. Einheiten</h2>
+          <ul class="einheiten-liste" id="einheiten"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Einheit<input id="einheit-neu" autocomplete="off" placeholder="z. B. FGr E"></label>
+            <button class="knopf" id="btn-einheit-neu">+ Einheit</button>
+          </div>
+          <p class="hinweis">Wird eine Einheit umbenannt, ändert sich die Einheit auch bei allen ihren Positionen.</p>
+        </section>
+        <section class="karte">
+          <h2>3. Lagerart</h2>
+          <p id="lagerart-hinweis"></p>
+          <h2 class="abstand">4. Grundlagen und Hinweise</h2>
+          <ul class="grundlagen" id="grundlagen"></ul>
+        </section>
+      </div>
+
+      <section class="karte aktionen">
+        <button class="knopf primaer" id="btn-pdf">⤓ PDF</button>
+        <button class="knopf" id="btn-drucken">⎙ Drucken</button>
+        <button class="knopf" id="btn-pdf-teilen" hidden>↗ PDF teilen …</button>
+        <button class="knopf" id="btn-excel">⤓ Excel</button>
+        <button class="knopf" id="btn-datei">⤓ App-Datei</button>
+        <button class="knopf" id="btn-datei-teilen" hidden>↗ App-Datei teilen …</button>
+        <button class="knopf" id="btn-teilen">▦ Link &amp; QR-Code</button>
+        <span class="trenner"></span>
+        <button class="knopf gefahr" id="btn-loeschen">Vom Gerät löschen</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-position" class="dialog dialog-mittel">
+    <form method="dialog" class="dialog-kopf">
+      <h2 id="pos-titel">Position</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div class="feldreihe">
+      <label class="feld feld-breit">Kennung / Inventar-Nr.<input id="p-kennung" autocomplete="off"></label>
+      <label class="feld feld-breit">Kategorie<select id="p-kategorie"></select></label>
+      <label class="feld">Einheit<select id="p-einheit"></select></label>
+    </div>
+    <p class="hinweis kategorie-hinweis" id="p-hinweis"></p>
+    <div class="feldreihe">
+      <label class="feld feld-breit">Hersteller / Typ<input id="p-typ" autocomplete="off" list="typen"></label>
+      <label class="feld feld-breit">Serien-Nr. / Charge<input id="p-serie" autocomplete="off"></label>
+    </div>
+    <div class="feldreihe">
+      <label class="feld" id="p-herstellung-feld">Herstelldatum (MM.JJJJ)<input id="p-herstellung" type="month"></label>
+      <label class="feld" id="p-lagerart-feld">Lagerart<select id="p-lagerart"><option value="mobil">mobil</option><option value="stationär">stationär</option></select></label>
+    </div>
+    <div class="feldreihe">
+      <label class="feld" id="p-regel-feld">Letzte Regelprüfung<input id="p-regel" type="date"></label>
+      <label class="feld" id="p-revision-feld">Letzte 6-Jahres-Revision<input id="p-revision" type="date"></label>
+      <label class="feld" id="p-filter-feld">Filter: Verfalldatum<input id="p-filter" type="date"></label>
+      <label class="feld" id="p-tuev-feld">Flasche: letzte TÜV-Prüfung<input id="p-tuev" type="date"></label>
+    </div>
+    <div class="feldreihe">
+      <label class="feld feld-breit">Bemerkung<input id="p-bemerkung" autocomplete="off"></label>
+    </div>
+    <div class="berechnet" id="p-berechnet"></div>
+    <details class="verlauf" id="p-verlauf-box" hidden>
+      <summary>Prüfverlauf <span id="p-verlauf-zahl"></span></summary>
+      <ul id="p-verlauf"></ul>
+    </details>
+    <datalist id="typen"></datalist>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf gefahr" id="pos-loeschen">Position löschen</button>
+      <button class="knopf" id="pos-kopie" title="Neue Position mit denselben Angaben (ohne Kennung und Serien-Nr.) anlegen">⧉ Kopie anlegen</button>
+      <button class="knopf" id="pos-pruefung">✓ Prüfung eintragen</button>
+      <span class="trenner"></span>
+      <button class="knopf" id="pos-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="pos-ok">Speichern</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-pruefung" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Prüfung eintragen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="pr-umfang"></p>
+    <label class="feld">Was wurde gemacht?<select id="pr-art"></select></label>
+    <label class="feld"><span id="pr-datum-text">Datum</span><input id="pr-datum" type="date"></label>
+    <label class="feld">Geprüft von<input id="pr-pruefer" autocomplete="name" placeholder="z. B. Atemschutzgerätewart"></label>
+    <label class="feld">Bemerkung (optional)<input id="pr-bemerkung" autocomplete="off"></label>
+    <p class="hinweis">Das Datum wird bei „Letzte …“ eingetragen (nur, wenn es nicht älter ist als das bisherige) und im Prüfverlauf der Position vermerkt.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="pr-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="pr-ok">Eintragen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-teilen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Link &amp; QR-Code</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Wer den Link öffnet oder die QR-Codes einliest, bekommt den Bestand auf sein Gerät und kann ihn dort weiterführen. Die Daten stehen hinter dem „#“ und werden nicht an einen Server übertragen.</p>
+    <p class="hinweis" id="teilen-umfang"></p>
+    <div class="qr" id="qr"></div>
+    <div class="blaettern" id="qr-blaettern">
+      <button class="knopf" id="qr-zurueck" aria-label="vorheriger Code">‹</button>
+      <span id="qr-stand"></span>
+      <button class="knopf" id="qr-weiter" aria-label="nächster Code">›</button>
+    </div>
+    <textarea id="link" rows="3" readonly></textarea>
+    <div class="aktionen">
+      <button class="knopf primaer" id="btn-link-kopieren">Link kopieren</button>
+      <button class="knopf" id="btn-link-teilen" hidden>Link teilen …</button>
+      <button class="knopf" id="btn-qr-png">QR-Code als PNG</button>
+      <button class="knopf" id="btn-qr-pdf">QR-Codes als PDF</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-loeschen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Vom Gerät löschen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>Der Bestand „<strong id="loeschen-name"></strong>“ wird mit allen Positionen von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <p class="hinweis" id="loeschen-ordner" hidden>Die Datei des Bestands im verbundenen Ordner wird ebenfalls gelöscht.</p>
+    <p class="hinweis">Vorher als App-Datei sichern. Weitergegebene Fassungen auf anderen Geräten bleiben erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="loeschen-sichern">⤓ App-Datei sichern</button>
+      <button class="knopf" id="loeschen-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="loeschen-ok">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-qr-lesen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>QR-Code einlesen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">QR-Codes nacheinander vor die Kamera halten – bei mehreren Codes alle Teile. Oder ein Foto bzw. einen Screenshot wählen.</p>
+    <div class="kamera" id="qrl-kamera" hidden>
+      <video id="qrl-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="qrl-status" id="qrl-status"></p>
+    <div class="start-sicherung">
+      <button class="knopf" id="qrl-kamera-btn">📷 Kamera starten</button>
+      <label class="knopf">🖼 Foto/Bild wählen<input type="file" id="qrl-datei" accept="image/*" multiple hidden></label>
+      <button class="knopf" id="qrl-handy-btn" title="Ein Smartphone als Kamera verwenden – z. B. für einen PC ohne Kamera">📱 Handy als Scanner</button>
+    </div>
+    <div class="handy-koppeln" id="qrl-handy" hidden>
+      <p class="hinweis">Diesen Code mit der Kamera des Smartphones scannen. Die App öffnet sich dort als Scanner; jeder damit gelesene QR-Code kommt hier an. PC und Handy brauchen Internet für den Verbindungsaufbau.</p>
+      <div class="qr qr-klein" id="qrl-handy-qr"></div>
+      <p class="qrl-status" id="qrl-handy-status"></p>
+      <button class="knopf" id="qrl-handy-ende">Verbindung beenden</button>
+    </div>
+    <ul class="qrl-liste" id="qrl-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="qrl-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="qrl-uebernehmen" disabled>Übernehmen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-fernscanner" class="dialog dialog-schmal">
+    <div class="dialog-kopf">
+      <h2>Scanner für PC</h2>
+    </div>
+    <p class="qrl-status" id="fs-status">Verbinde mit dem PC …</p>
+    <div class="kamera" id="fs-kamera" hidden>
+      <video id="fs-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="hinweis">QR-Codes eines Bestands (vom Bildschirm oder ausgedruckt) vor die Kamera halten – sie werden an den PC übertragen und dort eingelesen.</p>
+    <ul class="qrl-liste" id="fs-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="fs-kamera-btn" hidden>📷 Kamera starten</button>
+      <button class="knopf primaer" id="fs-ende">Beenden</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="meldung" role="status" aria-live="polite"></div>
+
+  <footer class="fuss">
+    Inhalte und Fristen nach Vorlage „Atemschutzgeräte – Prüfterminüberwachung“ ·
+    <a href="https://github.com/lukas2138/tz-app-atemschutzprueftermine" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="anleitung.html">Anleitung</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>

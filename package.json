@@ -1,0 +1,28 @@
+{
+  "name": "tz-app-atemschutzprueftermine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Prüftermine von Atemschutzausstattung überwachen (Regelprüfung, 6-Jahres-Revision, Filter-Haltbarkeit, TÜV) – Übersicht, Einheiten, PDF, Excel, App-Datei, Link und QR-Code. Daten bleiben lokal im Browser, optional zusätzlich in einem Ordner auf dem PC.",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vitest run && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.4",
+    "jsqr": "^1.4.0",
+    "pdf-lib": "^1.17.1",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
