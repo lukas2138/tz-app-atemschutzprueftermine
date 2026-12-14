@@ -68,7 +68,8 @@
         <li>Links (auf dem Handy über <strong>☰</strong>) <strong>„⤒ Excel einlesen“</strong> tippen.</li>
         <li>Die bisherige Datei <code>Atemschutzgeraete_Pruefterminueberwachung.xlsx</code> wählen.</li>
         <li>Die App legt einen neuen Bestand an: alle Zeilen aus dem Blatt „Bestand“ (Spalten A–L ab Zeile 6) sowie Fristen,
-          Vorwarnzeiten, Hinweise und Einheiten aus dem Blatt „Einstellungen“. Oben bei <strong>„Bestand“</strong> die
+          Vorwarnzeiten, Hinweise und Einheiten aus dem Blatt „Einstellungen“. Die Spalte A „Kennung / Inventar-Nr.“ der Vorlage
+          wird als <em>Inventar-Nr.</em> übernommen. Oben bei <strong>„Bestand“</strong> die
           Bezeichnung anpassen, z. B. „OV Lehrte – Atemschutz“.</li>
       </ol>
       <p class="hinweis">Auch Excel-Dateien, die die App selbst erzeugt hat, lassen sich so wieder einlesen. Kategorien, die im
@@ -99,14 +100,14 @@
       <p>Der Reiter <strong>„Bestand“</strong> listet alle Positionen (Zahl in Klammern). Jede Position ist ein Gerät bzw. Teil:
         Pressluftatmer, Lungenautomat, Maske, Filter oder Atemluftflasche.</p>
       <h3>Filtern und Sortieren</h3>
-      <p>Über <em>Einheit</em>, <em>Kategorie</em>, <em>Status</em> und <em>Suchen</em> (Kennung, Typ, Serien-Nr., Bemerkung …)
-        eingrenzen. <em>Sortierung</em>: nach Dringlichkeit (wie die Einheiten-Blätter), wie eingegeben oder nach Kennung.
+      <p>Über <em>Einheit</em>, <em>Kategorie</em>, <em>Status</em> und <em>Suchen</em> (Inventar-Nr., Typ, Serien-Nr., Bemerkung …)
+        eingrenzen. <em>Sortierung</em>: nach Dringlichkeit (wie die Einheiten-Blätter), wie eingegeben oder nach Inventar-Nr.
         Die Spalte <em>Nächste Fälligkeit</em> zeigt das früheste Datum und darunter, welche Frist es ist.</p>
       <h3>Position anlegen oder ändern</h3>
       <ol>
         <li><strong>„+ Position“</strong> tippen bzw. eine Zeile antippen. Ist nach Einheit oder Kategorie gefiltert, ist diese
           bei einer neuen Position schon vorbelegt.</li>
-        <li>Felder wie in der Vorlage: <em>Kennung / Inventar-Nr.</em>, <em>Kategorie</em> (Pflicht), <em>Einheit</em>,
+        <li>Felder wie in der Vorlage: <em>Inventar-Nr.</em>, <em>Kategorie</em> (Pflicht), <em>Einheit</em>,
           <em>Hersteller / Typ</em> (bereits verwendete Typen werden vorgeschlagen), <em>Serien-Nr. / Charge</em>,
           <em>Herstelldatum (MM.JJJJ)</em>, <em>Lagerart</em>, <em>Letzte Regelprüfung</em>, <em>Letzte 6-Jahres-Revision</em>,
           <em>Filter: Verfalldatum</em>, <em>Flasche: letzte TÜV-Prüfung</em>, <em>Bemerkung</em>.</li>
@@ -118,7 +119,7 @@
       </ol>
       <ul>
         <li><strong>„⧉ Kopie anlegen“</strong> speichert die Position und öffnet eine neue mit denselben Angaben, aber ohne
-          Kennung, Serien-Nr. und Verknüpfung – praktisch für mehrere gleiche Masken oder Geräte.</li>
+          Inventar-Nr., Serien-Nr. und Verknüpfung – praktisch für mehrere gleiche Masken oder Geräte.</li>
         <li><strong>„✓ Prüfung eintragen“</strong> im Dialog trägt eine Prüfung nur für diese Position ein.</li>
         <li><strong>„Position löschen“</strong> (zweimal tippen zum Bestätigen) entfernt die Position aus dem Bestand; eine
           Verknüpfung mit einem Pressluftatmer bzw. Lungenautomaten wird dabei gelöst.</li>
@@ -136,8 +137,8 @@
         <li>Ein Lungenautomat gehört zu höchstens einem Pressluftatmer und umgekehrt. Ist ein Gerät schon mit einem anderen
           verknüpft, steht das in der Auswahl („bisher mit …“); die neue Zuordnung löst die bisherige.</li>
         <li><strong>„– keiner –“</strong> löst die Verknüpfung.</li>
-        <li>Im Bestand steht unter der Kennung der Partner, z. B. <code>↔ LA 0028-009946</code> bzw. <code>↔ PA 0028-009712</code>.
-          <em>Suchen</em> findet ein Gerät auch über die Kennung seines Partners.</li>
+        <li>Im Bestand steht unter der Inventar-Nr. der Partner, z. B. <code>↔ LA 0028-009946</code> bzw. <code>↔ PA 0028-009712</code>.
+          <em>Suchen</em> findet ein Gerät auch über die Inventar-Nr. seines Partners.</li>
         <li>Die Auswahl erscheint nur bei den Kategorien Pressluftatmer und Lungenautomat der Vorlage. Prüftermine und Status
           bleiben je Gerät getrennt – die Verknüpfung ändert an den Fristen nichts.</li>
       </ul>
@@ -248,7 +249,7 @@
             <td>Lesen, Ausdrucken, Weiterleiten an Führungskräfte oder Gerätewart</td></tr>
           <tr><td><strong>Excel</strong><br><small>„⤓ Excel“</small></td>
             <td>.xlsx im Aufbau der Vorlage: Übersicht, Bestand (Spalten A–L wie Vorlage, M–W berechnet zum Stand, zusätzlich
-              Spalte X „Verknüpft mit“ mit der Kennung des zugehörigen Geräts), je Einheit ein Blatt, Einstellungen. Lässt sich über
+              Spalte X „Verknüpft mit“ mit der Inventar-Nr. des zugehörigen Geräts), je Einheit ein Blatt, Einstellungen. Lässt sich über
               „⤒ Excel einlesen“ wieder übernehmen – einschließlich der Verknüpfungen.</td>
             <td>Weiterarbeiten in Excel, Ablage, Weitergabe an Stellen ohne die App</td></tr>
           <tr><td><strong>App-Datei</strong><br><small>„⤓ App-Datei“, „↗ App-Datei teilen …“</small></td>
@@ -285,7 +286,7 @@
         <li><strong>PDF oder App-Datei:</strong> links <strong>„⤒ Datei einlesen (PDF/App-Datei)“</strong>. Es lassen sich nur
           PDFs aus dieser App einlesen. Eine Sicherung mit mehreren Beständen wird komplett übernommen.</li>
         <li><strong>Excel:</strong> links <strong>„⤒ Excel einlesen“</strong> – ergibt immer einen <em>neuen</em> Bestand.
-          Verknüpfungen werden aus Spalte X „Verknüpft mit“ über die Kennung des Pressluftatmers übernommen (gibt es die Kennung
+          Verknüpfungen werden aus Spalte X „Verknüpft mit“ über die Inventar-Nr. des Pressluftatmers übernommen (gibt es die Inventar-Nr.
           mehrfach, zählt der Pressluftatmer derselben Einheit; ist sie dann nicht eindeutig, bleibt der Lungenautomat unverknüpft).</li>
         <li><strong>QR-Code:</strong> links <strong>„▦ QR-Code einlesen“</strong> → <strong>„Kamera starten“</strong> oder
           <strong>„Foto/Bild wählen“</strong> (Foto oder Screenshot eines Codes). Bei mehreren Codes zeigt die App, wie viele

@@ -247,7 +247,7 @@ function uebersichtRendern(): void {
     u.nachKategorie.map((x) => `<tr><td><button class="link-knopf" data-kategorie="${esc(x.kategorie.id)}">${esc(x.kategorie.name)}</button></td>${zahlZellen(x.z)}</tr>`).join('') +
     '</tbody>';
   $('tab-dringend').innerHTML =
-    '<thead><tr><th class="rechts">Nr.</th><th>Einheit</th><th>Kennung</th><th>Kategorie</th><th>Hersteller / Typ</th><th>Nächste Fälligkeit</th><th class="rechts">Tage</th><th>Status</th></tr></thead><tbody>' +
+    '<thead><tr><th class="rechts">Nr.</th><th>Einheit</th><th>Inventar-Nr.</th><th>Kategorie</th><th>Hersteller / Typ</th><th>Nächste Fälligkeit</th><th class="rechts">Tage</th><th>Status</th></tr></thead><tbody>' +
     (u.dringendste.length
       ? u.dringendste
           .map(
@@ -306,11 +306,11 @@ function gefiltert(): Auswertung[] {
   return liste;
 }
 
-/** „↔ LA 0028-…“ unter der Kennung (Issue #2) */
+/** „↔ LA 0028-…“ unter der Inventar-Nr. (Issue #2) */
 function partnerHinweis(p: Position): string {
   const x = partner(aktiv, p);
   if (!x) return '';
-  return `<span class="klein-grau" title="zusammengehörig">↔ ${p.kategorie === KAT_PA ? 'LA' : 'PA'} ${esc(x.kennung || '(ohne Kennung)')}</span>`;
+  return `<span class="klein-grau" title="zusammengehörig">↔ ${p.kategorie === KAT_PA ? 'LA' : 'PA'} ${esc(x.kennung || '(ohne Inventar-Nr.)')}</span>`;
 }
 
 function bestandRendern(): void {
@@ -456,7 +456,7 @@ function partnerAuswahl(p: Position): void {
       ...kandidaten.map((x): [string, string] => {
         const belegt = partner(aktiv, x);
         const frei = !belegt || belegt.id === p.id;
-        return [x.id, `${kurz(x)}${x.einheit ? ' · ' + x.einheit : ''}${frei ? '' : ` (bisher mit ${belegt.kennung || 'ohne Kennung'})`}`];
+        return [x.id, `${kurz(x)}${x.einheit ? ' · ' + x.einheit : ''}${frei ? '' : ` (bisher mit ${belegt.kennung || 'ohne Inventar-Nr.'})`}`];
       }),
     ],
     vorher
@@ -600,7 +600,7 @@ $('pos-kopie').addEventListener('click', () => {
   const { id: _id, verlauf: _v, geaendert: _g, geloescht: _l, kennung: _k, serie: _s, pressluftatmer: _pl, ...rest } = p;
   dlgPos.close();
   positionOeffnen(neuePosition(rest), true);
-  melden('Kopie: Kennung und Serien-Nr. eintragen, dann „Speichern“.');
+  melden('Kopie: Inventar-Nr. und Serien-Nr. eintragen, dann „Speichern“.');
 });
 $('pos-pruefung').addEventListener('click', () => {
   const p = positionSpeichern();

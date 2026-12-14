@@ -94,10 +94,10 @@ function zaehlZeile(ws: Worksheet, zeile: number, spalte: number, z: ReturnType<
 // ---------- Ausgabe ----------
 
 /** Spalte X (nach der Vorlage): zugehöriger Pressluftatmer bzw. Lungenautomat (Issue #2) */
-export const VERKNUEPFT_KOPF = 'Verknüpft mit\n(Kennung)';
+export const VERKNUEPFT_KOPF = 'Verknüpft mit\n(Inventar-Nr.)';
 
 export const BESTAND_KOPF = [
-  'Kennung /\nInventar-Nr.',
+  'Inventar-Nr.',
   'Kategorie',
   'Einheit',
   'Hersteller / Typ',
@@ -170,7 +170,7 @@ function blattUebersicht(wb: Workbook, b: Bestand, h: string): void {
   r += 2;
   ws.getCell(r, 1).value = `Die ${DRINGENDSTE_ANZAHL} dringendsten Positionen (überfällig und fehlende Angaben zuerst, danach nach Fälligkeit)`;
   ws.getCell(r++, 1).font = { bold: true };
-  kopfzeile(ws, r++, ['Nr.', 'Einheit', 'Kennung', 'Kategorie', 'Hersteller / Typ', 'Nächste Fälligkeit', 'Tage bis\nFälligkeit', 'Status']);
+  kopfzeile(ws, r++, ['Nr.', 'Einheit', 'Inventar-Nr.', 'Kategorie', 'Hersteller / Typ', 'Nächste Fälligkeit', 'Tage bis\nFälligkeit', 'Status']);
   u.dringendste.forEach((a, i) => {
     ws.getCell(r, 1).value = i + 1;
     ws.getCell(r, 2).value = a.position.einheit;
@@ -242,7 +242,7 @@ function blattEinheit(wb: Workbook, name: string, einheit: string, liste: Auswer
   kopfzeile(ws, 4, [...STATUS_KOEPFE], 3);
   zaehlZeile(ws, 5, 3, zaehlen(liste));
   ws.getCell('A6').value = 'Sortiert nach Dringlichkeit: überfällig → Angaben fehlen → bald fällig → OK.';
-  kopfzeile(ws, 8, ['Nr.', 'Kennung', 'Kategorie', 'Hersteller / Typ', 'Serien-Nr. / Charge', 'Nächste\nRegelprüfung', 'Nächste\n6-Jahres-Revision', 'Filter\nhaltbar bis', 'Nächste\nTÜV-Prüfung', 'Nächste\nFälligkeit', 'Tage bis\nFälligkeit', 'Status']);
+  kopfzeile(ws, 8, ['Nr.', 'Inventar-Nr.', 'Kategorie', 'Hersteller / Typ', 'Serien-Nr. / Charge', 'Nächste\nRegelprüfung', 'Nächste\n6-Jahres-Revision', 'Filter\nhaltbar bis', 'Nächste\nTÜV-Prüfung', 'Nächste\nFälligkeit', 'Tage bis\nFälligkeit', 'Status']);
   nachDringlichkeit(liste).forEach((a, i) => {
     const r = 9 + i;
     ws.getCell(r, 1).value = i + 1;
@@ -418,8 +418,9 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
   }
   const ws = wb.getWorksheet('Bestand');
   if (!ws) throw new Error('Das Blatt „Bestand“ fehlt – die Datei hat nicht den Aufbau der Vorlage.');
-  if (!zellText(ws.getCell(5, 1)).startsWith('Kennung') || zellText(ws.getCell(5, 2)) !== 'Kategorie') {
-    throw new Error('Im Blatt „Bestand“ stehen in Zeile 5 nicht die Spalten der Vorlage (Kennung, Kategorie, Einheit …).');
+  // Spalte A heißt in der bisherigen Vorlage „Kennung / Inventar-Nr.“, in Dateien der App „Inventar-Nr.“ (Issue #3)
+  if (!/^(Kennung|Inventar-Nr)/.test(zellText(ws.getCell(5, 1))) || zellText(ws.getCell(5, 2)) !== 'Kategorie') {
+    throw new Error('Im Blatt „Bestand“ stehen in Zeile 5 nicht die Spalten der Vorlage (Inventar-Nr., Kategorie, Einheit …).');
   }
   const b = neuerBestand(name);
   const einst = einstellungenLesen(wb.getWorksheet('Einstellungen'));
@@ -460,7 +461,7 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
     positionen.push(p);
     if (mitVerknuepfung && p.kategorie === KAT_LA && zellText(z(24))) partnerKennung.set(p, zellText(z(24)));
   }
-  // Lungenautomat → Pressluftatmer über die Kennung (bei mehreren gleichen Kennungen die derselben Einheit)
+  // Lungenautomat → Pressluftatmer über die Inventar-Nr. (bei mehreren gleichen Inventar-Nr. die derselben Einheit)
   for (const [la, kennung] of partnerKennung) {
     let pas = positionen.filter((x) => x.kategorie === KAT_PA && x.kennung === kennung);
     if (pas.length > 1) pas = pas.filter((x) => x.einheit === la.einheit);

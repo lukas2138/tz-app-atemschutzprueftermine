@@ -106,9 +106,9 @@
             <label class="feld">Sortierung<select id="flt-sortierung">
               <option value="dringlichkeit">nach Dringlichkeit</option>
               <option value="eingabe">wie eingegeben</option>
-              <option value="kennung">nach Kennung</option>
+              <option value="kennung">nach Inventar-Nr.</option>
             </select></label>
-            <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Kennung, Typ, Serien-Nr., Bemerkung …" autocomplete="off"></label>
+            <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Inventar-Nr., Typ, Serien-Nr., Bemerkung …" autocomplete="off"></label>
           </div>
           <p class="hinweis" id="bestand-info"></p>
           <div class="tabelle-rahmen">
@@ -116,7 +116,7 @@
               <thead>
                 <tr>
                   <th class="sp-wahl"><input type="checkbox" id="alle-waehlen" aria-label="Alle angezeigten auswählen"></th>
-                  <th>Kennung</th><th>Kategorie</th><th>Einheit</th><th>Hersteller / Typ</th><th class="nur-breit-zelle">Serien-Nr.</th>
+                  <th>Inventar-Nr.</th><th>Kategorie</th><th>Einheit</th><th>Hersteller / Typ</th><th class="nur-breit-zelle">Serien-Nr.</th>
                   <th>Nächste Fälligkeit</th><th class="rechts">Tage</th><th>Status</th>
                 </tr>
               </thead>
@@ -192,7 +192,7 @@
       <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
     </form>
     <div class="feldreihe">
-      <label class="feld feld-breit">Kennung / Inventar-Nr.<input id="p-kennung" autocomplete="off"></label>
+      <label class="feld feld-breit">Inventar-Nr.<input id="p-kennung" autocomplete="off"></label>
       <label class="feld feld-breit">Kategorie<select id="p-kategorie"></select></label>
       <label class="feld">Einheit<select id="p-einheit"></select></label>
     </div>
@@ -225,7 +225,7 @@
     <datalist id="typen"></datalist>
     <div class="aktionen dialog-fuss">
       <button class="knopf gefahr" id="pos-loeschen">Position löschen</button>
-      <button class="knopf" id="pos-kopie" title="Neue Position mit denselben Angaben (ohne Kennung und Serien-Nr.) anlegen">⧉ Kopie anlegen</button>
+      <button class="knopf" id="pos-kopie" title="Neue Position mit denselben Angaben (ohne Inventar-Nr. und Serien-Nr.) anlegen">⧉ Kopie anlegen</button>
       <button class="knopf" id="pos-pruefung">✓ Prüfung eintragen</button>
       <span class="trenner"></span>
       <button class="knopf" id="pos-abbrechen">Abbrechen</button>

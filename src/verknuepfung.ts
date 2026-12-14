@@ -70,4 +70,4 @@ export function paare(b: Bestand): { pa: Position; la: Position }[] {
 }
 
 /** Kurzbezeichnung eines Geräts für Listen */
-export const kurz = (p: Position): string => [p.kennung || '(ohne Kennung)', p.serie].filter(Boolean).join(' · ');
+export const kurz = (p: Position): string => [p.kennung || '(ohne Inventar-Nr.)', p.serie].filter(Boolean).join(' · ');

@@ -14,7 +14,7 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
 
 - **Übersicht** wie Blatt „Übersicht“: Gesamtbestand nach Status, nach Einheit, nach Kategorie, die 25 dringendsten Positionen;
   Antippen öffnet den gefilterten Bestand (Ansicht je Einheit nach Dringlichkeit).
-- **Bestand** wie Blatt „Bestand“: Kennung, Kategorie, Einheit, Hersteller/Typ, Serien-Nr., Herstelldatum, Lagerart,
+- **Bestand** wie Blatt „Bestand“: Inventar-Nr., Kategorie, Einheit, Hersteller/Typ, Serien-Nr., Herstelldatum, Lagerart,
   letzte Regelprüfung, letzte 6-Jahres-Revision, Filter-Verfalldatum, letzte TÜV-Prüfung, Bemerkung. Filter, Suche, Sortierung,
   Kopie anlegen.
 - **Prüfung eintragen** für mehrere Positionen auf einmal, mit Prüfverlauf je Position.

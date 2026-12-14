@@ -225,7 +225,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date(), opt: PdfOption
   const dringSpalten: Spalte[] = [
     { titel: 'Nr.', breite: 26, rechts: true },
     { titel: 'Einheit', breite: 60 },
-    { titel: 'Kennung', breite: 78 },
+    { titel: 'Inventar-Nr.', breite: 78 },
     { titel: 'Kategorie', breite: 150 },
     { titel: 'Hersteller / Typ', breite: 220 },
     { titel: 'Nächste Fälligkeit', breite: 86 },
@@ -242,7 +242,7 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date(), opt: PdfOption
   const alle = alleAuswerten(b, h);
   const spalten: Spalte[] = [
     { titel: 'Nr.', breite: 22, rechts: true },
-    { titel: 'Kennung', breite: 62 },
+    { titel: 'Inventar-Nr.', breite: 62 },
     { titel: 'Kategorie', breite: 112 },
     { titel: 'Hersteller / Typ', breite: 116 },
     { titel: 'Serien-Nr. / Charge', breite: 64 },
@@ -293,10 +293,10 @@ export async function pdfErzeugen(b: Bestand, jetzt = new Date(), opt: PdfOption
       const halb = (B - 2 * RAND) / 2;
       r.tabelle(
         [
-          { titel: 'Pressluftatmer: Kennung', breite: 90 },
+          { titel: 'Pressluftatmer: Inventar-Nr.', breite: 90 },
           { titel: 'Hersteller / Typ', breite: halb - 170 },
           { titel: 'Serien-Nr.', breite: 80 },
-          { titel: 'Lungenautomat: Kennung', breite: 90 },
+          { titel: 'Lungenautomat: Inventar-Nr.', breite: 90 },
           { titel: 'Hersteller / Typ', breite: halb - 170 },
           { titel: 'Serien-Nr.', breite: 80 },
         ],

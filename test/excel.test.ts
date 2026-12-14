@@ -36,3 +36,17 @@ describe('PDF', () => {
     expect(dateiLesen(json ?? '')[0]?.positionen).toHaveLength(4);
   });
 });
+
+describe('Excel: Spaltenkopf der bisherigen Vorlage (Issue #3)', () => {
+  it('liest „Kennung / Inventar-Nr.“ und „Inventar-Nr.“', async () => {
+    const ExcelJS = await import('exceljs');
+    const E = (ExcelJS as unknown as { Workbook?: unknown }).Workbook ? ExcelJS : (ExcelJS as unknown as { default: typeof ExcelJS }).default;
+    const wb = new E.Workbook();
+    await wb.xlsx.load(await (await excelErzeugen(b)).arrayBuffer());
+    const ws = wb.getWorksheet('Bestand');
+    expect(ws?.getCell('A5').value).toBe('Inventar-Nr.');
+    if (ws) ws.getCell('A5').value = 'Kennung /\nInventar-Nr.';
+    const r = await excelLesen((await wb.xlsx.writeBuffer()) as ArrayBuffer, 'alt');
+    expect(r.bestand.positionen.map((p) => p.kennung)).toEqual(b.positionen.map((p) => p.kennung));
+  });
+});
